@@ -30,71 +30,119 @@ const displayStudent = () => [
     console.table(Student)
 ]
 
-//Case 2: Them sinh vien
-const createStudent = () => [
-const id = prompt("Nhập ID học sinh :")();
-const name = prompt("Nhập tên sinh viên :").trim();
-const Toan = prompt("Nhập điểm toán:")();
-const Van = (prompt("Nhập điểm văn:"));
-const Anh = (prompt("Nhập điểm Anh:"));
-const ĐTB = (prompt("Nhập điểm trung bình:"));
-if (Student.some(w => w.id === id)) {
-    alert("ID đã tồn tại!");
-    return;
-}
+const createStudent = () => {
+    const id = prompt("Nhập ID sinh viên:");
 
-
-
-Student.push({ id, name, Toan, Van, Anh, ĐTB });
-alert("Học sinh đã được thêm thành công!");
-
-// Case 3
-const deleteStuden = () => {
-    const id = prompt("Nhập ID học sinh cần cần xóa:");
-
-    // tìm vị trí trong mảng
-    const index = Student.findIndex(w => w.id === id);
-
-    if (index === -1) {
-        alert("Không tìm thấy hoc sinh!");
+    // kiểm tra ID trùng
+    if (Student.some(s => s.id === id)) {
+        alert("ID đã tồn tại, vui lòng chọn ID khác.");
         return;
     }
 
-    Student.splice(index, 1);
-    alert("Xóa sinh viên thành công!");
+    const name = prompt("Nhập tên sinh viên:").trim();
+
+    // kiểm tra tên rỗng
+    if (name === "") {
+        alert("Tên sinh viên không được để trống.");
+        return;
+    }
+
+    const Toan = parseFloat(prompt("Nhập điểm Toán:"));
+    const Van = parseFloat(prompt("Nhập điểm Văn:"));
+    const Anh = parseFloat(prompt("Nhập điểm Anh:"));
+
+    // kiểm tra điểm hợp lệ
+    if (
+        isNaN(Toan) || Toan < 0 || Toan > 10 ||
+        isNaN(Van) || Van < 0 || Van > 10 ||
+        isNaN(Anh) || Anh < 0 || Anh > 10
+    ) {
+        alert("Điểm các môn phải là số từ 0 đến 10.");
+        return;
+    }
+
+    // tính điểm trung bình
+    const DTB = ((Toan + Van + Anh) / 3).toFixed(2);
+
+    Student.push({ id, name, Toan, Van, Anh, DTB });
+
+    alert("Đã thêm sinh viên: " + name);
+};
+const deleteStuden = () => {
+    const id = prompt("Nhập mã sinh viên cần xóa:");
+
+    const index = Student.findIndex(s => s.id === id);
+
+    if (index === -1) {
+        alert("Mã sinh viên không tồn tại!");
+        return;
+    }
+
+    const confirmDelete = confirm("Bạn có chắc chắn muốn xóa sinh viên này không?");
+
+    if (confirmDelete) {
+        Student.splice(index, 1);
+        alert("Xóa sinh viên thành công!");
+    } else {
+        alert("Sinh viên không bị xóa.");
+    }
 };
 
 // Case 4
 const updateStudent = () => {
-    const id = prompt("Nhập ID học sinh cần cập nhật:");
+    const id = prompt("Nhập mã sinh viên cần cập nhật:");
 
-    const Student = Student.find(w => w.id === id);
+    const student = Student.find(s => s.id === id);
 
-    if (!Student) {
-        alert("Không tìm thấy sinh viên!");
+    // kiểm tra tồn tại
+    if (!student) {
+        alert("Mã sinh viên không tồn tại!");
         return;
     }
 
-    Student.id = prompt("Nhập ID mới:", Student.id);
-    Student.name = prompt("Nhập tên mới:", Student.name);
-    Student = prompt("Nhập class mới:", Student.class);
-    Student.attack = parseInt(prompt("Nhập attack mới:", Student.attack));
-    Student.defense = parseInt(prompt("Nhập defense mới:", Student.defense));
+    // nhập tên mới
+    const newName = prompt("Nhập tên mới:", student.name).trim();
 
-    alert("Cập nhật thành công!");
+    if (newName === "") {
+        alert("Tên sinh viên không được để trống.");
+        return;
+    }
+
+    // nhập điểm mới
+    const newToan = parseFloat(prompt("Nhập điểm Toán mới:", student.Toan));
+    const newVan = parseFloat(prompt("Nhập điểm Văn mới:", student.Van));
+    const newAnh = parseFloat(prompt("Nhập điểm Anh mới:", student.Anh));
+
+    if (
+        isNaN(newToan) || newToan < 0 || newToan > 10 ||
+        isNaN(newVan) || newVan < 0 || newVan > 10 ||
+        isNaN(newAnh) || newAnh < 0 || newAnh > 10
+    ) {
+        alert("Điểm các môn phải là số từ 0 đến 10.");
+        return;
+    }
+
+    // cập nhật dữ liệu
+    student.name = newName;
+    student.Toan = newToan;
+    student.Van = newVan;
+    student.Anh = newAnh;
+
+    // tính lại điểm trung bình
+    student.DTB = ((newToan + newVan + newAnh) / 3).toFixed(2);
+
+    alert("Đã cập nhật sinh viên: " + newName);
 };
 
-// Case 5
 const searchStuden = () => {
-    const keyword = prompt("Nhập tên hoặc class cần tìm:").toLowerCase();
+    const keyword = prompt("Nhập tên sinh viên cần tìm:").toLowerCase();
 
-    const results = Student.filter(w =>
-        w.name.toLowerCase().includes(keyword) ||
-        w.class.toLowerCase().includes(keyword)
+    const results = Student.filter(s =>
+        s.name.toLowerCase().includes(keyword)
     );
 
     if (results.length === 0) {
-        alert("Không tìm thấy học sinh!");
+        alert("Không tìm thấy sinh viên!");
     } else {
         console.table(results);
     }
